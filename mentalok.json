@@ -3,7 +3,7 @@
   "id": "mentalok.workcode",
   "name": "WorkCode",
   "icon":"dist/icon.png",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "runtime": {"type":"web", "entry":"dist/index.html"},
   "permissions": ["files", "system", "workflow", "agent.tools"],
   "fileAssociations": [{"extensions":[".js",".jsx",".mjs",".cjs",".ts",".tsx",".mts",".cts",".py",".go",".rs",".java",".c",".h",".cpp",".hpp",".cs",".sh",".bash",".sql",".css",".yaml",".yml",".xml",".json",".jsonc",".txt",".log",".ini",".toml",".rb",".php"],"actions":["open"]}],
