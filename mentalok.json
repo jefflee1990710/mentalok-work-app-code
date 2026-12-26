@@ -1,0 +1,23 @@
+{
+  "sdkVersion": 2,
+  "id": "mentalok.workcode",
+  "name": "WorkCode",
+  "icon":"dist/icon.png",
+  "version": "0.1.0",
+  "runtime": {"type":"web", "entry":"dist/index.html"},
+  "permissions": ["files", "system", "workflow", "agent.tools"],
+  "fileAssociations": [{"extensions":[".js",".jsx",".mjs",".cjs",".ts",".tsx",".mts",".cts",".py",".go",".rs",".java",".c",".h",".cpp",".hpp",".cs",".sh",".bash",".sql",".css",".yaml",".yml",".xml",".json",".jsonc",".txt",".log",".ini",".toml",".rb",".php"],"actions":["open"]}],
+  "tools": [
+    {"name":"read","description":"Empty input gets the active document token. JSON {token,start?:0,length?:1024} reads live unsaved text at zero-based UTF-16 offsets. Retry busy."},
+    {"name":"search","description":"Empty input gets token. JSON {token,query,start?:0} searches the active live buffer, exact case, up to 20 matches."},
+    {"name":"selection","description":"Empty input gets token. JSON {token} returns live selection offsets and up to 1024 characters."},
+    {"name":"goto","description":"Empty input gets token. JSON {token,line} reveals a one-based line in the active document."},
+    {"name":"edit","description":"Empty input gets token. JSON {token,revision,start,original,text} edits live text at a UTF-16 offset, max 1024 each. Re-read on conflict. Only applied confirms."},
+    {"name":"show_diff","description":"Empty input gets token. JSON {token} shows a read-only inline comparison of saved and live text. Max 128 Ki UTF-16 units."},
+    {"name":"undo","description":"Empty input gets token. JSON {token,revision} undoes only the latest verified WorkCode edit at its exact resulting revision. Never undoes later user edits."},
+    {"name":"replace_all","description":"Empty input gets token. JSON {token,revision,query,text} previews up to 500 literal replacements. Only the user can apply. Read again after confirmation."},
+    {"name":"format_json","description":"Empty input gets token. JSON {token,revision} formats a strict .json file in memory with two spaces. Preserves number literals and duplicate keys."},
+    {"name":"diagnostics","description":"Empty input gets token. JSON {token} returns up to 20 live strict .json syntax errors with one-based line and column."},
+    {"name":"result","description":"Empty input gets token. JSON {token,id} checks a previous request for the same live document. Only the latest response is retained for up to 30 seconds."}
+  ]
+}
