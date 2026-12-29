@@ -1,4 +1,5 @@
 'use client';
+import {agentActions} from '@mentalok.io/app-sdk/agent';
 /** @module workcode/app */
 import {useEffect,useRef,useState} from 'react';
 import {files,type FileHandle} from '@mentalok.io/app-sdk/files';
@@ -9,7 +10,7 @@ import {listen} from './bridge.js';
 
 import {DiffPanel} from './DiffPanel.js';
 import {EditorTools} from './EditorTools.js';
-import {execute,type Preview} from './live.js';
+import {execute,suggest,type Preview} from './live.js';
 import {messages} from './labels.js';
 
 const language=()=>messages(document.documentElement.lang || navigator.language);
@@ -32,7 +33,7 @@ async function decode(source:FileHandle|File) {
 
 export function App() {
   const container = useRef<HTMLDivElement>(null), picker = useRef<HTMLInputElement>(null);
-  const actions = useRef<{open:(file?:File)=>void;save:()=>void;run:(op:string,line?:number)=>void}>(null);
+  const actions = useRef<{ask:()=>void;open:(file?:File)=>void;save:()=>void;run:(op:string,line?:number)=>void}>(null);
   const [t,setLabels]=useState(language);
   const [change,preview]=useState<Preview|null>(null);
   useEffect(()=>{
@@ -125,7 +126,16 @@ export function App() {
       else if(!['ok','unchanged','applied'].includes(result.status)) notify(labels.failure);
       else notify('');
     }
-    actions.current = {open,save,run};
+    function ask(){
+      const snap=doc.live.read(),[a,b]=doc.live.selection();
+      const start=a===b?0:a,end=a===b?snap.text.length:b;
+      const line=(offset:number)=>doc.model.getPositionAt(offset).lineNumber;
+      const range=`${doc.model.getLanguageId()} · L${line(start)}–${line(end)}`;
+      agentActions({context:[{type:'selection',title:snap.name||'WorkCode',range,text:snap.text.slice(start,end)}],
+        actions:['Explain the selected code','Fix the code. Return replacement code only, without fences.','Refactor. Return only code.','Generate tests','Document this code','Review these changes','Find usages in the current project','Suggest performance improvements'],
+        diff:true,apply:value=>suggest(doc.live,snap,start,end,value)});
+    }
+    actions.current = {open,save,run,ask};
     function shortcut(event:KeyboardEvent) {
       if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
       if (event.key === 's') {event.preventDefault();save();}
@@ -143,6 +153,7 @@ export function App() {
       <input type="file" ref={picker} hidden onChange={event=>{
         const file = event.target.files?.[0]; if(file) actions.current?.open(file); event.target.value='';
       }}/>
+      {hosted&&<button onClick={()=>actions.current?.ask()}>AI</button>}
       <button onClick={()=>actions.current?.open()}>{t.open}</button>
       <button onClick={()=>actions.current?.save()}>{hosted?t.save:t.download}</button>
     </header>

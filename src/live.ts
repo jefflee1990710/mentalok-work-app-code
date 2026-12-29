@@ -33,6 +33,14 @@ function commit(doc:LiveEditor, revision:string, before:string, after:string, ac
   return {status:'applied',revision:updated.revision};
 }
 
+export function suggest(doc:LiveEditor,snapshot:ReturnType<LiveEditor['read']>,start:number,end:number,result:string){
+  const {text,revision}=snapshot;
+  const value=result.replace(/\r\n?|\n/g,text.includes('\r\n')?'\r\n':'\n');
+  const after=text.slice(0,start)+value+text.slice(end);
+  if(doc.read().revision!==revision||Math.max(text.length,after.length)>maxPreview||/[\0\uD800-\uDFFF]/u.test(value))throw Error('invalid');
+  doc.preview({before:text,after,apply:()=>commit(doc,revision,text,after,()=>doc.replace(start,end,value))});
+}
+
 export function diagnostics(text:string) {
   const errors:{code:string;line:number;column:number}[]=[];
   let depth=0;

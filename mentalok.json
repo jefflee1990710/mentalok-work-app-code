@@ -3,9 +3,9 @@
   "id": "mentalok.workcode",
   "name": "WorkCode",
   "icon":"dist/icon.png",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "runtime": {"type":"web", "entry":"dist/index.html"},
-  "permissions": ["files", "system", "workflow", "agent.tools"],
+  "permissions": ["files", "system", "workflow", "agent.tools", "agent.draft", "agent.message", "agent.request"],
   "fileAssociations": [{"extensions":[".js",".jsx",".mjs",".cjs",".ts",".tsx",".mts",".cts",".py",".go",".rs",".java",".c",".h",".cpp",".hpp",".cs",".sh",".bash",".sql",".css",".yaml",".yml",".xml",".json",".jsonc",".txt",".log",".ini",".toml",".rb",".php"],"actions":["open"]}],
   "tools": [
     {"name":"read","description":"Empty input gets the active document token. JSON {token,start?:0,length?:1024} reads live unsaved text at zero-based UTF-16 offsets. Retry busy."},

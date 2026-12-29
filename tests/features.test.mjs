@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {execute} from '../src/live.ts';
+import {execute,suggest} from '../src/live.ts';
 
 function fixture(initial,name='demo.txt') {
   let text=initial,v=1,preview,previous;
@@ -11,6 +11,18 @@ function fixture(initial,name='demo.txt') {
     undo(){text=previous;v++},preview(p){preview=p}};
   return {doc,call:(operation,args={})=>execute(doc,{operation,args}),preview:()=>preview};
 }
+
+test('AI diffs require approval at the original revision',()=>{
+  const {doc,preview}=fixture('let n=0');
+  suggest(doc,doc.read(),6,7,'2');
+  assert.equal(preview().after,'let n=2');
+  assert.equal(doc.read().text,'let n=0');
+  doc.replace(6,7,'1');
+  assert.equal(preview().apply().status,'conflict');
+  suggest(doc,doc.read(),6,7,'3');
+  assert.equal(preview().apply().status,'applied');
+  assert.equal(doc.read().text,'let n=3');
+});
 
 test('literal replace_all only previews and stale previews cannot commit',()=>{
   const {call,doc,preview}=fixture('foo foo');
